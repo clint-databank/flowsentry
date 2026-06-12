@@ -1,19 +1,20 @@
 services:
-  traefik:
-    image: traefik:v3.2
-    command:
-      - --providers.docker=true
-      - --entrypoints.web.address=:80
-      - --entrypoints.websecure.address=:443
-      - --certificatesresolvers.le.acme.tlschallenge=true
-      - --certificatesresolvers.le.acme.email=${ACME_EMAIL}
-      - --certificatesresolvers.le.acme.storage=/letsencrypt/acme.json
+  caddy:
+    image: caddy:2.9-alpine
+    env_file: .env
     ports:
       - "80:80"
       - "443:443"
+      - "443:443/udp"
     volumes:
-      - /var/run/docker.sock:/var/run/docker.sock:ro
-      - traefik-acme:/letsencrypt
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      - flowsentryd
+      - web
 
   flowsentryd:
     build:
@@ -24,13 +25,6 @@ services:
     volumes:
       - /etc/flowsentry/config.yaml:/etc/flowsentry/config.yaml:ro
     command: ["--config", "/etc/flowsentry/config.yaml"]
-    labels:
-      - traefik.enable=true
-      - traefik.http.routers.flowsentry-api.rule=Host(`${DOMAIN}`) && PathPrefix(`/api/v1`)
-      - traefik.http.routers.flowsentry-api.entrypoints=websecure
-      - traefik.http.routers.flowsentry-api.tls.certresolver=le
-      - traefik.http.routers.flowsentry-api.service=flowsentry-api
-      - traefik.http.services.flowsentry-api.loadbalancer.server.port=8080
     depends_on:
       clickhouse:
         condition: service_healthy
@@ -71,12 +65,6 @@ services:
     environment:
       NUXT_PUBLIC_API_BASE: /api/v1
       NUXT_API_SERVER_BASE: http://127.0.0.1:8080/api/v1
-    labels:
-      - traefik.enable=true
-      - traefik.http.routers.flowsentry.rule=Host(`${DOMAIN}`)
-      - traefik.http.routers.flowsentry.entrypoints=websecure
-      - traefik.http.routers.flowsentry.tls.certresolver=le
-      - traefik.http.services.flowsentry.loadbalancer.server.port=3000
 
   clickhouse:
     image: clickhouse/clickhouse-server:24.8
@@ -117,6 +105,7 @@ services:
       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD}
 
 volumes:
-  traefik-acme:
+  caddy-data:
+  caddy-config:
   clickhouse-data:
   postgres-data:

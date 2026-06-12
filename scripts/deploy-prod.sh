@@ -32,6 +32,10 @@ if grep -R "CHANGE_ME\\|CHANGE@" "$ENV_FILE" "$CONFIG_FILE" >/dev/null 2>&1; the
   fail "replace CHANGE_ME placeholders before deploying"
 fi
 
+if grep -Eq '^DOMAIN=$|^DOMAIN=flowsentry\.example\.net$|^ACME_EMAIL=$' "$ENV_FILE"; then
+  fail "set DOMAIN and ACME_EMAIL in $ENV_FILE before deploying"
+fi
+
 if [ "$SKIP_CHECKS" != "1" ]; then
   log "running release checks"
   ./scripts/release-check.sh
@@ -50,7 +54,7 @@ if [ "$SKIP_BUILD" != "1" ]; then
 fi
 
 log "starting stack"
-docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" up -d traefik flowsentryd web
+docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" up -d caddy flowsentryd web
 
 log "waiting for API health"
 for _ in $(seq 1 60); do
@@ -64,4 +68,4 @@ for _ in $(seq 1 60); do
 done
 
 docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" ps
-fail "API health did not become ready; inspect: docker compose -f $COMPOSE_FILE logs flowsentryd"
+fail "API health did not become ready; inspect: docker compose -f $COMPOSE_FILE --env-file $ENV_FILE logs flowsentryd caddy"
