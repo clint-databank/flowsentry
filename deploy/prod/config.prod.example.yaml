@@ -1,0 +1,70 @@
+log:
+  level: info
+  format: json
+
+ingest:
+  netflow:
+    enabled: true
+    listen: "0.0.0.0:2055"
+    workers: 8
+  sflow:
+    enabled: true
+    listen: "0.0.0.0:6343"
+    workers: 4
+  queue_size: 262144
+  template_persist_path: /var/lib/flowsentry/templates.json
+
+snmp:
+  enabled: true
+  poll_interval: 60s
+  counter_interval: 30s
+  exporters: []
+
+enrich:
+  geoip_mmdb: ""
+  asn_mmdb: ""
+  prefix_reload_interval: 30s
+
+clickhouse:
+  dsn: "clickhouse://flowsentry:CHANGE_ME@clickhouse:9000/flowsentry"
+  batch_size: 50000
+  batch_interval: 2s
+  max_inflight: 8
+
+postgres:
+  dsn: "postgres://flowsentry:CHANGE_ME@postgres:5432/flowsentry?sslmode=disable"
+
+detect:
+  enabled: true
+  window_short: 10s
+  window_long: 60s
+  eval_interval: 5s
+  min_attack_pps: 5000
+  end_hold: 120s
+
+mitigate:
+  enabled: false
+  dry_run: true
+  router_id: "192.0.2.250"
+  local_asn: 65010
+  peers:
+    - address: "192.0.2.1"
+      asn: 65010
+      families: [ipv4-unicast, ipv6-unicast, ipv4-flowspec]
+  rtbh:
+    community: "65010:666"
+    upstream_communities: []
+    default_ttl: 1h
+    max_ttl: 24h
+    max_concurrent: 50
+  flowspec:
+    enabled: true
+    default_ttl: 2h
+    max_rules: 200
+
+api:
+  listen: "0.0.0.0:8080"
+  internal_listen: "127.0.0.1:9090"
+  cors_origins: ["https://flowsentry.example.net"]
+  jwt_secret: "CHANGE_ME_AT_LEAST_32_BYTES_LONG"
+  session_ttl: 12h

@@ -1,0 +1,11 @@
+DROP TABLE IF EXISTS notification_channels;
+DROP TABLE IF EXISTS audit_log;
+DROP TABLE IF EXISTS mitigations;
+DROP TABLE IF EXISTS attack_events;
+DROP TABLE IF EXISTS detection_policies;
+DROP TABLE IF EXISTS interfaces;
+DROP TABLE IF EXISTS exporters;
+DROP TABLE IF EXISTS prefixes;
+DROP TABLE IF EXISTS customers;
+DROP TABLE IF EXISTS api_keys;
+DROP TABLE IF EXISTS users;

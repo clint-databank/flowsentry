@@ -1,0 +1,33 @@
+# Local secrets and runtime config
+.env
+*.env
+!.env.example
+config.local.yaml
+config.prod.yaml
+
+# Build outputs and generated caches
+tmp/
+dist/
+coverage/
+.cache/
+
+# Go
+*.test
+*.prof
+
+# Nuxt / Node / Bun
+web/node_modules/
+web/.nuxt/
+web/.output/
+web/.data/
+web/.cache/
+web/npm-debug.log*
+web/yarn-debug.log*
+web/yarn-error.log*
+
+# OS/editor
+.DS_Store
+*.swp
+*.swo
+.idea/
+.vscode/

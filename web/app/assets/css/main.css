@@ -1,0 +1,33 @@
+@import "tailwindcss";
+@plugin "daisyui";
+
+@plugin "daisyui/theme" {
+  name: "flowsentry";
+  default: true;
+  prefersdark: true;
+  color-scheme: dark;
+  --color-base-100: #090b0f;
+  --color-base-200: #10151b;
+  --color-base-300: #1b232d;
+  --color-base-content: #e8edf2;
+  --color-primary: #3dd6a3;
+  --color-primary-content: #03110d;
+  --color-secondary: #7aa7ff;
+  --color-secondary-content: #07101f;
+  --color-accent: #f5c15c;
+  --color-accent-content: #1f1503;
+  --color-neutral: #151a21;
+  --color-neutral-content: #e8edf2;
+  --color-info: #60a5fa;
+  --color-success: #34d399;
+  --color-warning: #f59e0b;
+  --color-error: #ef4444;
+  --radius-selector: 0.25rem;
+  --radius-field: 0.25rem;
+  --radius-box: 0.5rem;
+}
+
+body {
+  min-height: 100vh;
+  background: #090b0f;
+}

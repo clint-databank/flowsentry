@@ -1,0 +1,10 @@
+web/node_modules
+web/.nuxt
+web/.output
+tmp
+.git
+test/pcaps
+.env
+deploy/prod/.env
+config.prod.yaml
+*.log

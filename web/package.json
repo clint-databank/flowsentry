@@ -1,0 +1,29 @@
+{
+  "name": "flowsentry-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "nuxt dev --host 0.0.0.0",
+    "build": "nuxt build",
+    "typecheck": "nuxt typecheck",
+    "generate:api": "openapi-typescript ../api/openapi.yaml -o lib/api/schema.d.ts"
+  },
+  "dependencies": {
+    "@tailwindcss/vite": "latest",
+    "@pinia/nuxt": "latest",
+    "daisyui": "latest",
+    "echarts": "latest",
+    "nuxt": "latest",
+    "openapi-fetch": "latest",
+    "pinia": "latest",
+    "tailwindcss": "latest",
+    "vue": "latest",
+    "vue-echarts": "latest"
+  },
+  "devDependencies": {
+    "@types/node": "latest",
+    "openapi-typescript": "latest",
+    "typescript": "latest",
+    "vue-tsc": "latest"
+  }
+}

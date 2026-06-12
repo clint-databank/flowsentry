@@ -1,0 +1,207 @@
+openapi: 3.1.0
+info:
+  title: FlowSentry API
+  version: 0.1.0
+servers:
+  - url: /api/v1
+paths:
+  /auth/login:
+    post:
+      operationId: login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string }
+      responses:
+        "200":
+          description: JWT session
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LoginResponse"
+  /auth/me:
+    get:
+      operationId: me
+      responses:
+        "200":
+          description: Current user
+  /system/health:
+    get:
+      operationId: getSystemHealth
+      responses:
+        "200":
+          description: System health
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SystemHealth"
+  /system/exporters/status:
+    get:
+      operationId: getExporterStatus
+      responses:
+        "200":
+          description: Exporter status
+  /flows/top:
+    get:
+      operationId: getTopFlows
+      responses:
+        "200":
+          description: Top flows
+  /flows/timeseries:
+    get:
+      operationId: getFlowTimeseries
+      responses:
+        "200":
+          description: Flow time series
+  /attacks:
+    get:
+      operationId: listAttacks
+      responses:
+        "200":
+          description: Attacks
+  /attacks/{id}:
+    get:
+      operationId: getAttack
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Attack
+  /attacks/{id}/ack:
+    post:
+      operationId: ackAttack
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Acknowledged
+  /mitigations:
+    get:
+      operationId: listMitigations
+      responses:
+        "200":
+          description: Mitigations
+  /mitigations/{id}:
+    delete:
+      operationId: withdrawMitigation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Withdrawn
+  /customers:
+    get:
+      operationId: listCustomers
+      responses:
+        "200":
+          description: Customers
+    post:
+      operationId: createCustomer
+      responses:
+        "201":
+          description: Created
+  /customers/{id}:
+    delete:
+      operationId: deleteCustomer
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Deleted
+  /customers/{id}/prefixes:
+    get:
+      operationId: listPrefixes
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Prefixes
+    post:
+      operationId: createPrefix
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "201":
+          description: Created
+  /exporters:
+    get:
+      operationId: listExporters
+      responses:
+        "200":
+          description: Exporters
+    post:
+      operationId: createExporter
+      responses:
+        "201":
+          description: Created
+  /policies:
+    get:
+      operationId: listPolicies
+      responses:
+        "200":
+          description: Policies
+    post:
+      operationId: createPolicy
+      responses:
+        "201":
+          description: Created
+  /dev/scenario:
+    post:
+      operationId: runDevScenario
+      responses:
+        "200":
+          description: Scenario output
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+    apiKey:
+      type: apiKey
+      in: header
+      name: X-API-Key
+  schemas:
+    SystemHealth:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+        checks:
+          type: object
+          additionalProperties:
+            type: string
+    LoginResponse:
+      type: object
+      required: [access_token, expires_at]
+      properties:
+        access_token:
+          type: string
+        expires_at:
+          type: string
+          format: date-time

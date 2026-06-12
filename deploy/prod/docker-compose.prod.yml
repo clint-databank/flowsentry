@@ -1,0 +1,122 @@
+services:
+  traefik:
+    image: traefik:v3.2
+    command:
+      - --providers.docker=true
+      - --entrypoints.web.address=:80
+      - --entrypoints.websecure.address=:443
+      - --certificatesresolvers.le.acme.tlschallenge=true
+      - --certificatesresolvers.le.acme.email=${ACME_EMAIL}
+      - --certificatesresolvers.le.acme.storage=/letsencrypt/acme.json
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - traefik-acme:/letsencrypt
+
+  flowsentryd:
+    build:
+      context: ../..
+      dockerfile: Dockerfile
+    network_mode: host
+    env_file: .env
+    volumes:
+      - /etc/flowsentry/config.yaml:/etc/flowsentry/config.yaml:ro
+    command: ["--config", "/etc/flowsentry/config.yaml"]
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.flowsentry-api.rule=Host(`${DOMAIN}`) && PathPrefix(`/api/v1`)
+      - traefik.http.routers.flowsentry-api.entrypoints=websecure
+      - traefik.http.routers.flowsentry-api.tls.certresolver=le
+      - traefik.http.routers.flowsentry-api.service=flowsentry-api
+      - traefik.http.services.flowsentry-api.loadbalancer.server.port=8080
+    depends_on:
+      clickhouse:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    ulimits:
+      nofile:
+        soft: 1048576
+        hard: 1048576
+
+  migrate-postgres:
+    image: migrate/migrate:v4.18.3
+    profiles: ["migrate"]
+    env_file: .env
+    volumes:
+      - ../../migrations/postgres:/migrations/postgres:ro
+    command: ["-path", "/migrations/postgres", "-database", "${FS_POSTGRES__DSN}", "up"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  migrate-clickhouse:
+    image: migrate/migrate:v4.18.3
+    profiles: ["migrate"]
+    env_file: .env
+    volumes:
+      - ../../migrations/clickhouse:/migrations/clickhouse:ro
+    command: ["-path", "/migrations/clickhouse", "-database", "${FS_CLICKHOUSE__DSN}", "up"]
+    depends_on:
+      clickhouse:
+        condition: service_healthy
+
+  web:
+    build:
+      context: ../../web
+      dockerfile: Dockerfile
+    env_file: .env
+    environment:
+      NUXT_PUBLIC_API_BASE: /api/v1
+      NUXT_API_SERVER_BASE: http://127.0.0.1:8080/api/v1
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.flowsentry.rule=Host(`${DOMAIN}`)
+      - traefik.http.routers.flowsentry.entrypoints=websecure
+      - traefik.http.routers.flowsentry.tls.certresolver=le
+      - traefik.http.services.flowsentry.loadbalancer.server.port=3000
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:24.8
+    environment:
+      CLICKHOUSE_DB: flowsentry
+      CLICKHOUSE_USER: flowsentry
+      CLICKHOUSE_PASSWORD: ${CH_PASSWORD}
+    volumes:
+      - clickhouse-data:/var/lib/clickhouse
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8123/ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: flowsentry
+      POSTGRES_USER: flowsentry
+      POSTGRES_PASSWORD: ${PG_PASSWORD}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U flowsentry -d flowsentry"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    profiles: ["obs"]
+
+  grafana:
+    image: grafana/grafana:11.4.0
+    profiles: ["obs"]
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD}
+
+volumes:
+  traefik-acme:
+  clickhouse-data:
+  postgres-data:

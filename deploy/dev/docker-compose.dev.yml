@@ -1,0 +1,64 @@
+services:
+  clickhouse:
+    image: clickhouse/clickhouse-server:24.8
+    ports:
+      - "9000:9000"
+      - "8123:8123"
+    environment:
+      CLICKHOUSE_DB: flowsentry
+      CLICKHOUSE_USER: flowsentry
+      CLICKHOUSE_PASSWORD: flowsentry
+    volumes:
+      - clickhouse-data:/var/lib/clickhouse
+      - ./clickhouse/config.d:/etc/clickhouse-server/config.d:ro
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8123/ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  postgres:
+    image: postgres:16
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: flowsentry
+      POSTGRES_USER: flowsentry
+      POSTGRES_PASSWORD: flowsentry
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U flowsentry -d flowsentry"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  gobgp-peer:
+    image: jauderho/gobgp:latest
+    command: ["gobgpd", "-f", "/etc/gobgp/gobgpd.conf", "--log-level", "debug"]
+    network_mode: host
+    volumes:
+      - ./gobgp-peer/gobgpd.conf:/etc/gobgp/gobgpd.conf:ro
+    healthcheck:
+      test: ["CMD", "gobgp", "neighbor"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    profiles: ["obs"]
+    ports:
+      - "9091:9090"
+
+  grafana:
+    image: grafana/grafana:11.4.0
+    profiles: ["obs"]
+    ports:
+      - "3001:3000"
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: admin
+
+volumes:
+  clickhouse-data:
+  postgres-data:

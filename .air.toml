@@ -1,0 +1,14 @@
+root = "."
+tmp_dir = "tmp"
+
+[build]
+cmd = "go build -o ./tmp/flowsentryd ./cmd/flowsentryd"
+bin = "./tmp/flowsentryd"
+full_bin = "./tmp/flowsentryd --config config.yaml"
+include_ext = ["go", "yaml", "yml"]
+exclude_dir = ["tmp", "web", "deploy", "test"]
+delay = 1000
+stop_on_error = true
+
+[log]
+time = true

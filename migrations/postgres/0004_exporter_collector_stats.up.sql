@@ -1,0 +1,7 @@
+ALTER TABLE exporters
+  ADD COLUMN collector_packets BIGINT NOT NULL DEFAULT 0,
+  ADD COLUMN collector_flows BIGINT NOT NULL DEFAULT 0,
+  ADD COLUMN collector_errors BIGINT NOT NULL DEFAULT 0,
+  ADD COLUMN last_packet_at TIMESTAMPTZ,
+  ADD COLUMN last_error_at TIMESTAMPTZ,
+  ADD COLUMN last_error TEXT NOT NULL DEFAULT '';
